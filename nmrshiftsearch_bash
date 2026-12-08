@@ -1,6 +1,6 @@
 #!/bin/bash
 
-# nmrdbsearch
+# nmrshiftsearch_bash
 # Copyright 2026 University of Cincinnati
 #
 #This program takes in an NMR peak list, either generated manually or by Topspin or MNova, and searches
@@ -40,8 +40,8 @@ impur_in_img='n'      # 'y' = for ALL db, include IMPUR results in image
 verbose='n'           # 'y' = more output
 
 # Folders and tools
-nmrdbsearchdir="folder_goes_here" #location of nmrdbsearch
-grepcommand="$nmrdbsearchdir/sgrep-1.0/sgrep" #location of sgrep
+nmrshiftsearch_bashdir="folder_goes_here" #location of nmrshiftsearch_bash
+grepcommand="$nmrshiftsearch_bashdir/sgrep-1.0/sgrep" #location of sgrep
 
 ####################################################
 # ------------------- FUNCTIONS -------------------#
@@ -176,7 +176,7 @@ Get_Solvent() {
 # Show usage/help
 Show_Usage() {
     echo ""
-    echo "Usage: nmrdbsearch [OPTIONS]... path/to/data (current directory used if not specified)"
+    echo "Usage: nmrshiftsearch_bash [OPTIONS]... path/to/data (current directory used if not specified)"
     echo ""
     echo "Options"
     echo " -h, -?, --help      Show this help message."
@@ -193,7 +193,7 @@ Show_Usage() {
     echo " -v, --verbose       Displays additional messages as the program runs."
     echo ""
     echo "For more information, see the README:"
-    echo "https://github.com/greenwoodad/nmrdbsearch/README.md"
+    echo "https://github.com/greenwoodad/nmrshiftsearch_bash/README.md"
     echo ""
 }
 
@@ -251,7 +251,7 @@ fi
 input_txt="${datadirectory}/pdata/1/peak.txt"                             #input file, simple list of shifts or mnova/topspin peak table
 input_xml="${datadirectory}/pdata/1/peaklist.xml"                         #xml peaklist from Topspin
 acqufile="${datadirectory}/acqu"                                          #acqu file, Bruker data - used to get solvent and nuclei
-resultsfolder="${datadirectory}/nmrdbsearch/"                             #destination directory for search results
+resultsfolder="${datadirectory}/nmrshiftsearch_bash/"                             #destination directory for search results
 full_search_summary="${resultsfolder}full_summary_${dbstring}"            #one of four output files, this shows top $maxaccessions results
 hitssorted_summary="${resultsfolder}hitssorted_full_summary_${dbstring}"  #second of four output files, sorted by hits
 best_hits_summary="${resultsfolder}best_hits_summary_${dbstring}"         #third output file, where hits are defined as one-to-one correspondance between input and db shifts
@@ -621,11 +621,11 @@ while IFS=$'\n' read -r line_data; do
         fi
 
         # Search 1H and X peaks_ files for matches within the tolerance windows
-        peak_library="$nmrdbsearchdir/$dbfolder/peaks_${nuc1}_${solvent}"
+        peak_library="$nmrshiftsearch_bashdir/$dbfolder/peaks_${nuc1}_${solvent}"
         [ ! -f "$peak_library" ] && { echo "$peak_library does not exist, exiting."; cleanup; exit 1; }
         "$grepcommand" -n -- "${minshift1}:${maxshift1}" "$peak_library" > "$hits_temp"
 
-        peak_library="$nmrdbsearchdir/$dbfolder/peaks_${nuc2}_${solvent}"
+        peak_library="$nmrshiftsearch_bashdir/$dbfolder/peaks_${nuc2}_${solvent}"
         [ ! -f "$peak_library" ] && { echo "$peak_library does not exist, exiting."; cleanup; exit 1; }
         "$grepcommand" -n -- "${minshift2}:${maxshift2}" "$peak_library" > "$X_hits_temp"
 
@@ -660,7 +660,7 @@ while IFS=$'\n' read -r line_data; do
             continue
         fi
 
-        peak_library="$nmrdbsearchdir/$dbfolder/peaks_${nuc1}_${solvent}"
+        peak_library="$nmrshiftsearch_bashdir/$dbfolder/peaks_${nuc1}_${solvent}"
         [ ! -f "$peak_library" ] && { echo "$peak_library does not exist, exiting."; cleanup; exit 1; }
         "$grepcommand" -n -- "${minshift1}:${maxshift1}" "$peak_library" > "$hits_temp"
 
@@ -770,7 +770,7 @@ for ((i=0; i<${#output_lines[@]}; i++)); do
     accession="${accession//,/}"
     num_peaks=0
     compoundname=''
-    dbsummaryfile="$nmrdbsearchdir/$dbfolder/database_summary_$solvent"
+    dbsummaryfile="$nmrshiftsearch_bashdir/$dbfolder/database_summary_$solvent"
     [ ! -f "$dbsummaryfile" ] && { echo "$dbsummaryfile does not exist, exiting."; cleanup; exit 1; }
     dbsummary_line=$(LC_ALL=C look "$accession" "$dbsummaryfile" | grep -F "$accession"$' ')
     if [ -n "$dbsummary_line" ]; then
@@ -1013,7 +1013,7 @@ best_accessions=$(tail -n +2 "$best_hits_summary" | awk '{print $4}') #list of b
 while IFS=$'\n' read -r accession; do
 
     [[ "$verbose" == 'y' ]] && echo "making results file for $accession"
-    accession_results="$datadirectory/nmrdbsearch/$accession"
+    accession_results="$datadirectory/nmrshiftsearch_bash/$accession"
     > "$accession_results"
     
     expshifts=''
@@ -1049,7 +1049,7 @@ while IFS=$'\n' read -r accession; do
         nuc=${nuclist[j]}
         decprec=${decpreclist[j]}
         peaks='' 
-        peak_library="$nmrdbsearchdir/$dbfolder/accessions_$nuc"'_'"${solvent}" #using the smaller accessions_ files to get full list of peaks for this accession
+        peak_library="$nmrshiftsearch_bashdir/$dbfolder/accessions_$nuc"'_'"${solvent}" #using the smaller accessions_ files to get full list of peaks for this accession
         accession_peaks=$(look "$accession" "$peak_library" | grep -F "$accession," | sed 's/'"$accession,"'//') 
         shifts=$(echo "$accession_peaks" | tr ',' '\n' | sed '/^[[:space:]]*$/d' | awk 'BEGIN{FS=OFS=","} {printf "'"$decprec"'\n", $1}' | sort -uh)
         if [ "$nuc" == '1H' ]; then
