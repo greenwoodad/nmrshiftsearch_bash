@@ -1,4 +1,4 @@
-# nmrdbsearch
+# nmrshiftsearch_bash
 
 This program takes in an NMR peak list, either generated manually or by Topspin or MNova, and searches tables of shifts
 derived from various NMR databases, currently NP-MRD (https://np-mrd.org/), NMRBank (https://doi.org/10.1039/D4SC08802F),
@@ -17,16 +17,16 @@ It uses Open Babel (https://openbabel.org/index.html) to draw molecule images of
 ## Installing
 
 ```sh
-git clone https://github.com/greenwoodad/nmrdbsearch
+git clone https://github.com/greenwoodad/nmrshiftsearch_bash
 ```
 
 followed by:
 ```sh
-chmod +x ./nmrdbsearch/install.sh
-./nmrdbsearch/install.sh
+chmod +x ./nmrshiftsearch_bash/install.sh
+./nmrshiftsearch_bash/install.sh
 ```
 
-The install script will ask where to install the program, copy nmrdbsearch to the specified location, and install dependencies (Open Babel and sgrep-1.0).
+The install script will ask where to install the program, copy nmrshiftsearch_bash to the specified location, and install dependencies (Open Babel and sgrep-1.0).
 
 The install script compiles sgrep from source, which requires build tools. If you get an error like 'make: command not found' you will need to install development tools.
 
@@ -45,16 +45,16 @@ sudo pacman -Syu base-devel
 ```
 Then re-run the install script.
 
-The script will ask if you want to alias nmrdbsearch in your .bashrc file. If you indicate yes, you can run the program by typing
-nmrdbsearch in the command line, otherwise you must type "/path/to/nmrdbsearch/nmrdbsearch"
+The script will ask if you want to alias nmrshiftsearch_bash in your .bashrc file. If you indicate yes, you can run the program by typing
+nmrshiftsearch_bash in the command line, otherwise you must type "/path/to/nmrshiftsearch_bash/nmrshiftsearch_bash"
 
 If you change your mind about this later, just add this to ~/.bashrc:
 
 ```sh
-alias nmrdbsearch="/path/to/nmrdbsearch/nmrdbsearch"
+alias nmrshiftsearch_bash="/path/to/nmrshiftsearch_bash/nmrshiftsearch_bash"
 ```
 
-where /path/to/ should be replaced with the location of the nmrdbsearch directory.
+where /path/to/ should be replaced with the location of the nmrshiftsearch_bash directory.
 
 Note that you will need to restart your shell or run: source ~/.bashrc before the alias will work!
 
@@ -65,13 +65,13 @@ The install script will unpack the peak lists, expanding the total size to about
 
 ### Sorted grep (sgrep)
 
-nmrdbsearch comes with sgrep-1.0 (https://sgrep.sourceforge.net/) in its top-level directory. It should work automatically without further action. If desired, sgrep can be aliased for general use by adding this to ~/.bashrc:
+nmrshiftsearch_bash comes with sgrep-1.0 (https://sgrep.sourceforge.net/) in its top-level directory. It should work automatically without further action. If desired, sgrep can be aliased for general use by adding this to ~/.bashrc:
 
 ```sh
-alias sgrep="/path/to/nmrdbsearch/sgrep-1.0/sgrep"
+alias sgrep="/path/to/nmrshiftsearch_bash/sgrep-1.0/sgrep"
 ```
 
-where /path/to/ should be replaced with the location of the nmrdbsearch directory.
+where /path/to/ should be replaced with the location of the nmrshiftsearch_bash directory.
 
 ### Open Babel
 
@@ -116,7 +116,7 @@ Peak lists will be saved in pdata/1 by default in Topspin. With MNova, click “
 ### Running the Program
 
 ```sh
-nmrdbsearch [OPTIONS]... path/to/data (uses current directory as default)
+nmrshiftsearch_bash [OPTIONS]... path/to/data (uses current directory as default)
 ```
 
 When run in a Bruker dataset folder (containing a pdata folder and an acqu file), the solvent, nucleus/nuclei, and peaklists of the form pdata/1/peaklist.xml or pdata/1/peak.txt are read automatically. In this case, no options need to be specified. The program will infer the dimensionality from the peak list format.
@@ -135,7 +135,7 @@ Match ratios for 2D data are calculated based on 1H shifts filtered by the X nuc
 
 ## Results Files
 
-This program produces multiple results files in $datadirectory/nmrdbsearch, but the most important files to check are **best_hits_summary_(db)** and **structures_(db).svg**. The best_hits_summary_(db) file shows the top 20 hits (plus some IMPUR hits if dbstring=ALL) sorted by the match ratio given by Hopcroft–Karp bipartite matching. This is defined as the number of one-to-one matches (a queried peak cannot match multiple DB peaks and vice versa) divided by the total number of peaks in the database for that compound. Note that this is distinct from the match ratio given in the full_summary_(db), hitssorted_full_summary_(db), and shiftordered_results_(db) files. A value of 1.0 is a good sign of an exact match (except for compounds with only a small number of signals), and a value above 0.8 is likely to indicate strong structural similarity. Also reported are the number of peaks that the given accession uniquely matched (usually 0 unless the shift is highly unusual, more common for nuclei like 11B and 29Si), the accession, and the compound name (if available).
+This program produces multiple results files in $datadirectory/nmrshiftsearch_bash, but the most important files to check are **best_hits_summary_(db)** and **structures_(db).svg**. The best_hits_summary_(db) file shows the top 20 hits (plus some IMPUR hits if dbstring=ALL) sorted by the match ratio given by Hopcroft–Karp bipartite matching. This is defined as the number of one-to-one matches (a queried peak cannot match multiple DB peaks and vice versa) divided by the total number of peaks in the database for that compound. Note that this is distinct from the match ratio given in the full_summary_(db), hitssorted_full_summary_(db), and shiftordered_results_(db) files. A value of 1.0 is a good sign of an exact match (except for compounds with only a small number of signals), and a value above 0.8 is likely to indicate strong structural similarity. Also reported are the number of peaks that the given accession uniquely matched (usually 0 unless the shift is highly unusual, more common for nuclei like 11B and 29Si), the accession, and the compound name (if available).
 
 The full_summary_(db), hitssorted_full_summary_(db), and shiftordered_results_(db) files give the top 200 (maxaccessions in the script) results, formatted in different ways. In full_summary_(db), they are sorted by the “many-to-one” match ratio defined as hits / compound peaks, where a single queried peak or peak pair can match multiple database peaks (but not vice versa). In hitssorted_full_summary_(db), they are sorted by the total number of hits, and in shiftordered_results_(db), results are clustered by the queried peaks (or pairs of peaks). There are also individual files corresponding to each of the best accessions (from best_hits_summary_(db)) where the database peaks for that accession can be compared to the queried peaks. This can be useful to check if the last few unmatched queried peaks are actually just outside the tolerance window for a given accession.
 
